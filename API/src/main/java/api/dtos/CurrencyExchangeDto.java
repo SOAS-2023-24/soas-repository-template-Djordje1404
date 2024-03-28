@@ -7,11 +7,20 @@ public class CurrencyExchangeDto {
 	private String from;
 	private String to;
 	private BigDecimal exchangeValue;
+	private String instancePort;
 	
 	
-	
+
 	public CurrencyExchangeDto() {
 		
+	}
+	
+	public String getInstancePort() {
+		return instancePort;
+	}
+
+	public void setInstancePort(String instancePort) {
+		this.instancePort = instancePort;
 	}
 	
 	public CurrencyExchangeDto(String from, String to, BigDecimal exchangeValue) {

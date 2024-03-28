@@ -7,5 +7,5 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface CurrencyExchangeService {
 
 	@GetMapping("/currency-exchange")
-	ResponseEntity getExchange(@RequestParam String from, @RequestParam String to);
+	ResponseEntity<?> getExchange(@RequestParam String from, @RequestParam String to);
 }
