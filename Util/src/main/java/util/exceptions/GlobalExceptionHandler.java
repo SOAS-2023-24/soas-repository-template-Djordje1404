@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.client.HttpServerErrorException.ServiceUnavailable;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -19,7 +20,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(NoDataFoundException.class)
 	public ResponseEntity<?> handleNoDataFound(NoDataFoundException ex) {
 		return ResponseEntity.status(404).body(
-				new ExceptionModel(HttpStatus.BAD_REQUEST, ex.getMessage())
+				new ExceptionModel(HttpStatus.NOT_FOUND, ex.getMessage())
 				);
+	}
+	
+	@ExceptionHandler(ServiceUnavailableException.class)
+	public ResponseEntity<?> handleUnavailableService(ServiceUnavailable ex){
+		return ResponseEntity.status(503).body(
+			new ExceptionModel(HttpStatus.NOT_FOUND, ex.getMessage())
+		);
 	}
 }
