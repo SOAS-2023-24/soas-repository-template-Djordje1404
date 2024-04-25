@@ -11,6 +11,8 @@ import api.dtos.CurrencyExchangeDto;
 public interface CurrencyExchangeProxy {
 	
 	@GetMapping("/currency-exchange")
-	ResponseEntity<CurrencyExchangeDto> getExchange(@RequestParam String from, @RequestParam String to);
+	ResponseEntity<CurrencyExchangeDto> getExchange
+					(@RequestParam(value = "from") String from, 
+							@RequestParam(value="to") String to);
 
 }

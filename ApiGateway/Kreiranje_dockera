@@ -1,0 +1,31 @@
+//otvoriti terminal npr. powershell
+
+//Moramo se pozicionirati na odgovarajuci folder
+
+cd "C:\Users\it53g2020\Documents\soas\ApiGateway" - mislim da je ova putanja, zavisi sa kog racunara se pokrece
+docker build -t Djordje1404/api-gateway:1.0 .      
+
+//pritisnemo enter i image bi trebalo da je kreiran. Mozemo proveriti na Docker nalogu
+//potrebno je napraviti image za sve ostale
+
+//Na docker desktop idemo na run
+//container name = currency-exchange    //uvek crtica
+//host port: 8000  //mora biti isti kao sa desne strane, svaki container ima svoje portove i zato ih povezujemo da budu identicni
+//pokrecemo container
+
+//otvorimo postman i posaljemo zahtev na 8000 bez pokretanja u springu i trebalo bi da dobijemo isto
+
+//docker-compose.yaml sadrzi info koji svi conteineri treba da se pokrenu
+//svaki cont mora imati image da se zna nad kojim se pokrece
+//mem_limit sami odredjujemo 700m za 16gb ram
+//ports - portovi lokalni i od container-a
+//networks - svi cont moraju na isti da pokazuju
+//depends_on - koji cont moraju prvi da se pokrenu da bi se taj cont mogao preuzeti
+//environment: za sve je isti
+//docker-compose.yaml pokrecemo sa docker-compose up, moramo biti centrirani u powershell na odg putanju
+//docker - login -u Djordje1404
+//Password: ......
+//Unese se pass i enter
+//docker push Djordje/naziv image   //npr. currency-exchange:1.0
+
+//kreiranje image ide kad je ceo projekat sigurno dobar, inace cemo morati obrisati i ponovo sve, kreiranje jar fajla, kreiranje dockera, image...
