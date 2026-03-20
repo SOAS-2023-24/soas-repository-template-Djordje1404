@@ -8,7 +8,6 @@ public class CurrencyConversionDto {
 	private BigDecimal quantity;
 	private ConversionResult conversionResult;
 	
-	
 	public CurrencyConversionDto(CurrencyExchangeDto exchange, 
 			BigDecimal quantity, 
 			String currencyTo, 

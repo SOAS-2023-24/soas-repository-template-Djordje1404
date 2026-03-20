@@ -12,13 +12,7 @@ public class NoDataFoundException extends RuntimeException {
 	}
 	
 	public NoDataFoundException(String message) {
-		//super(fineTuneMessage(message));
 		super(message);
 	}
-	
-//	private static String fineTuneMessage(String message) {
-//		String[] decomposedMessage = message.split("\"");
-//		return decomposedMessage[1];
-//	}
 
 }

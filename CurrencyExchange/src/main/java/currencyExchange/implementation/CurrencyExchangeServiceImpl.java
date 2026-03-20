@@ -9,6 +9,8 @@ import api.dtos.CurrencyExchangeDto;
 import api.services.CurrencyExchangeService;
 import currencyExchange.model.CurrencyExchangeModel;
 import currencyExchange.repository.CurrencyExchangeRepository;
+import util.exceptions.BadRequestException;
+import util.exceptions.NoDataFoundException;
 
 @RestController
 public class CurrencyExchangeServiceImpl implements CurrencyExchangeService {
@@ -20,12 +22,23 @@ public class CurrencyExchangeServiceImpl implements CurrencyExchangeService {
 	private Environment environment;
 	
 	@Override
-	public ResponseEntity<?> getExchange(String from, String to) {
+	public ResponseEntity<CurrencyExchangeDto> getExchange(String from, String to) {
+		
+		if(from == null || from.isBlank() || to == null || to.isBlank()) {
+			throw new BadRequestException("Parameters 'from' and 'to' are required.");
+		}
+		
+		from = from.toUpperCase();
+		to = to.toUpperCase();
+		
+		if(from.length() != 3 || to.length() != 3) {
+			throw new BadRequestException("Currency codes must contain exactly 3 letters.");
+		}
+		
 		CurrencyExchangeModel model = repo.findByFromAndTo(from, to);
+		
 		if(model == null) {
-			return ResponseEntity.status(404).body(
-					"Requested exchange pair [" + from + " into " + to + "] could not be found"
-					);
+			throw new NoDataFoundException("Requested exchange pair [" + from + " into " + to + "] could not be found.");
 		}
 		return ResponseEntity.ok(convertModelToDto(model));
 	}

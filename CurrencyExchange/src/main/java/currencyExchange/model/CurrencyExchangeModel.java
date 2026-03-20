@@ -18,9 +18,9 @@ public class CurrencyExchangeModel implements Serializable {
 	private static final long serialVersionUID = 1L;
 	@Id
 	private int id;
-	@Column(name = "currency_from", length = 3)
+	@Column(name = "currency_from", length = 5)
 	private String from;
-	@Column(name = "currency_to", length = 3)
+	@Column(name = "currency_to", length = 5)
 	private String to;
 	private BigDecimal exchangeValue;
 	
