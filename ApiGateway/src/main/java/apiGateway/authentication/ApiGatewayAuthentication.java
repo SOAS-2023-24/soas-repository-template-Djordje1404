@@ -52,6 +52,7 @@ public class ApiGatewayAuthentication {
 	            .pathMatchers("/crypto-wallet/**").hasAnyRole("ADMIN")
 				.pathMatchers("/wallet/user").hasRole("USER")
 				.pathMatchers(HttpMethod.POST).hasRole("ADMIN")
+				.pathMatchers("/trade-service").hasRole("USER")
 				.anyExchange().authenticated())
 			.httpBasic(httpBasic -> httpBasic
 			    .authenticationEntryPoint((exchange, ex) ->

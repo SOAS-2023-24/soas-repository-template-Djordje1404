@@ -22,6 +22,7 @@ public class RoutingConfiguration {
 				.route(p -> p.path("/crypto-wallet/**").uri("lb://crypto-wallet"))
 				.route(p -> p.path("/wallet/user").uri("lb://crypto-wallet"))
 				.route(p -> p.path("/crypto-conversion").uri("lb://crypto-conversion"))
+				.route(p -> p.path("/trade-service").uri("lb://trade-service"))
 				.build();
 	}
 }
