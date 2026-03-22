@@ -39,8 +39,8 @@ public interface UsersService {
 	@PostMapping("/users/newUser")
 	ResponseEntity<?> createUser(@RequestBody UserDto dto,@RequestHeader String authorizationHeader);
 	
-	@PostMapping("/users/newAdmin")
-	ResponseEntity<?> createAdmin(@RequestBody UserDto dto);
+//	@PostMapping("/users/newAdmin")
+//	ResponseEntity<?> createAdmin(@RequestBody UserDto dto);
 	
 	@PutMapping("/users")
 	ResponseEntity<?> updateUser(@RequestBody UserDto dto);

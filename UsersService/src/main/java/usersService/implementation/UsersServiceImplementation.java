@@ -32,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 @RestController
-//@ComponentScan(basePackages = {"util", "util.exceptions"})
 public class UsersServiceImplementation implements UsersService {
 
 	@Autowired
@@ -88,56 +87,58 @@ public class UsersServiceImplementation implements UsersService {
 	}
 	
 	@Override
-	public ResponseEntity<?> createAdmin(UserDto dto){
-		try {
-			if(repo.findByEmail(dto.getEmail()) != null) {
-				throw new ConflictException("Admin with forwarded email already exists.");
-			}
-			dto.setRole("ADMIN");
-			UserModel model = convertDtoToModel(dto);
-			return ResponseEntity.status(201).body(repo.save(model));
-			
-		} catch(ConflictException ex) {
-			throw ex;
-		} catch(Exception ex) {
-			throw new InternalServerErrorException("An unexpected error occurred while creating admin.");
-		}
-	}
-
-	@Override
 	public ResponseEntity<?> createUser(UserDto dto, @RequestHeader("Authorization") String authorizationHeader) {
 	    String role = extractRoleFromAuthorizationHeader(authorizationHeader);
-	    
-	    if ("USER".equals(role)) {
-	    	throw new ForbiddenException("User does not have access to this service.");
-        }
-	    
-	    if (!"USER".equals(role) && !"ADMIN".equals(role) && !"OWNER".equals(role)) {
-	    	throw new UnauthorizedException("Unregistered users do not have access to this service.");
-	    }
-	    
 	    UserModel user = convertDtoToModel(dto);
 
 	    try {
+	        if ("USER".equals(role)) {
+	            throw new ForbiddenException("User does not have access to this service.");
+	        }
+
+	        if (role == null) {
+	            if (!"OWNER".equals(dto.getRole())) {
+	                throw new UnauthorizedException("Unregistered users do not have access to this service.");
+	            }
+
+	            if (repo.existsByRole("OWNER")) {
+	                throw new ConflictException("A user with role 'OWNER' already exists.");
+	            }
+
+	            if (repo.existsById(user.getId())) {
+	                throw new ConflictException("User with ID " + user.getId() + " already exists.");
+	            }
+
+	            if (repo.existsByEmail(user.getEmail())) {
+	                throw new ConflictException("User with email " + user.getEmail() + " already exists.");
+	            }
+
+	            UserModel createdOwner = repo.save(user);
+	            return new ResponseEntity<>(createdOwner, HttpStatus.CREATED);
+	        }
+
 	        switch (role) {
 	            case "ADMIN": {
 	                if (!"USER".equals(dto.getRole())) {
-	                	throw new ConflictException("Admin can only create users with the 'USER' role.");
+	                    throw new ConflictException("Admin can only create users with the 'USER' role.");
 	                }
 
 	                if (repo.existsById(user.getId())) {
-	                	throw new ConflictException("User with ID " + user.getId() + " already exists.");
+	                    throw new ConflictException("User with ID " + user.getId() + " already exists.");
 	                }
-	                
+
 	                if (repo.existsByEmail(user.getEmail())) {
-	                	throw new ConflictException("User with email " + user.getEmail() + " already exists.");
+	                    throw new ConflictException("User with email " + user.getEmail() + " already exists.");
 	                }
 
 	                UserModel createdUser = repo.save(user);
 
 	                BankAccountDto bankAccountDto = new BankAccountDto();
 	                bankAccountDto.setEmail(dto.getEmail());
-	                ResponseEntity<?> bankAccountResponse = bankAccountProxy.createBankAccount(bankAccountDto, authorizationHeader);
+
+	                ResponseEntity<?> bankAccountResponse =
+	                        bankAccountProxy.createBankAccount(bankAccountDto, authorizationHeader);
+
 	                if (!bankAccountResponse.getStatusCode().is2xxSuccessful()) {
 	                    repo.delete(createdUser);
 	                    throw new InternalServerErrorException("Failed to create a bank account for the user.");
@@ -145,81 +146,73 @@ public class UsersServiceImplementation implements UsersService {
 
 	                CryptoWalletDto cryptoWalletDto = new CryptoWalletDto();
 	                cryptoWalletDto.setEmail(dto.getEmail());
-	                ResponseEntity<?> cryptoWalletResponse = walletProxy.createWallet(cryptoWalletDto, authorizationHeader);
+
+	                ResponseEntity<?> cryptoWalletResponse =
+	                        walletProxy.createWallet(cryptoWalletDto, authorizationHeader);
+
 	                if (!cryptoWalletResponse.getStatusCode().is2xxSuccessful()) {
 	                    repo.delete(createdUser);
 	                    throw new InternalServerErrorException("Failed to create a crypto-wallet for the user.");
 	                }
-	                
-	                return ResponseEntity.ok(createdUser);}
+
+	                return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
+	            }
 
 	            case "OWNER": {
-
 	                if (!"USER".equals(dto.getRole()) && !"ADMIN".equals(dto.getRole())) {
-	                    throw new ConflictException("Owner can only create useres with role 'USER' or 'ADMIN'.");
+	                    throw new ConflictException("Owner can only create users with role 'USER' or 'ADMIN'.");
 	                }
-	                
+
 	                if (repo.existsById(user.getId())) {
-	                	throw new ConflictException("User with ID " + user.getId() + " already exists.");
+	                    throw new ConflictException("User with ID " + user.getId() + " already exists.");
 	                }
-	                
+
 	                if (repo.existsByEmail(user.getEmail())) {
-	                	throw new ConflictException("User with email " + user.getEmail() + " already exists.");
+	                    throw new ConflictException("User with email " + user.getEmail() + " already exists.");
 	                }
 
 	                UserModel createdUser = repo.save(user);
-	                
-	                if("USER".equals(dto.getRole())) {
-	                	BankAccountDto bankAccountDto = new BankAccountDto();
-	                	bankAccountDto.setEmail(dto.getEmail());
-	                	
-	                	ResponseEntity<?> bankAccountResponse =
-	                			bankAccountProxy.createBankAccountInternal(bankAccountDto);
-	                	
-	                	if(!bankAccountResponse.getStatusCode().is2xxSuccessful()) {
-	                		repo.delete(createdUser);
-	                		throw new InternalServerErrorException("Failed to create a bank account for the user.");
-	                	}
-	                	
-	                	CryptoWalletDto cryptoWalletDto = new CryptoWalletDto();
-	                	cryptoWalletDto.setEmail(dto.getEmail());
-	                	
-	                	ResponseEntity<?> cryptoWalletResponse = 
-	                			walletProxy.createWalletInternal(cryptoWalletDto);
-	                	
-	                	if(!cryptoWalletResponse.getStatusCode().is2xxSuccessful()) {
-	                		repo.delete(createdUser);
-	                		throw new InternalServerErrorException("Failed to create a crypto-wallet for the user.");
-	                	}
-	                }
-	                return new ResponseEntity<>(createdUser, HttpStatus.CREATED);}
 
-	            default:
-	                if ("OWNER".equals(user.getRole())) {
-	                    if (repo.existsByRole("OWNER")) {
-	                    	throw new ConflictException("A user with role 'OWNER' already exists.");
+	                if ("USER".equals(dto.getRole())) {
+	                    BankAccountDto bankAccountDto = new BankAccountDto();
+	                    bankAccountDto.setEmail(dto.getEmail());
+
+	                    ResponseEntity<?> bankAccountResponse =
+	                            bankAccountProxy.createBankAccountInternal(bankAccountDto);
+
+	                    if (!bankAccountResponse.getStatusCode().is2xxSuccessful()) {
+	                        repo.delete(createdUser);
+	                        throw new InternalServerErrorException("Failed to create a bank account for the user.");
+	                    }
+
+	                    CryptoWalletDto cryptoWalletDto = new CryptoWalletDto();
+	                    cryptoWalletDto.setEmail(dto.getEmail());
+
+	                    ResponseEntity<?> cryptoWalletResponse =
+	                            walletProxy.createWalletInternal(cryptoWalletDto);
+
+	                    if (!cryptoWalletResponse.getStatusCode().is2xxSuccessful()) {
+	                        repo.delete(createdUser);
+	                        throw new InternalServerErrorException("Failed to create a crypto-wallet for the user.");
 	                    }
 	                }
 
-	                if (repo.existsById(user.getId())) {
-	                	throw new ConflictException("User with ID " + user.getId() + " already exists.");
-	                }
-	                
-	                if (repo.existsByEmail(user.getEmail())) {
-						throw new ConflictException("User with email " + user.getEmail() + " already exists.");
-					}
-
-	                UserModel createdUser = repo.save(user);
 	                return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
+	            }
+
+	            default:
+	                throw new UnauthorizedException("Unregistered users do not have access to this service.");
 	        }
-	    } catch (UnauthorizedException | ConflictException | InternalServerErrorException ex) {
-	    	throw ex;
-	    } catch(Exception e) {
+
+	    } catch (UnauthorizedException | ForbiddenException | ConflictException | InternalServerErrorException ex) {
+	        throw ex;
+	    } catch (Exception e) {
 	        e.printStackTrace();
-	        throw new InternalServerErrorException("Unexpected error while creating a user: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+	        throw new InternalServerErrorException(
+	                "Unexpected error while creating a user: "
+	                        + e.getClass().getSimpleName() + " - " + e.getMessage());
 	    }
-	}
-	
+	}	
 
 	@Override
 	@Transactional
@@ -246,20 +239,12 @@ public class UsersServiceImplementation implements UsersService {
 	        throw new ForbiddenException("Admins can only update users with the 'USER' role.");
 	    }
 	    
-	    // Rola naloga ne sme da se menja
 	    if(!user.getRole().equals(dto.getRole())) {
 	        throw new ConflictException("User role cannot be changed. Each account has a fixed role. Create a new account with the desired role instead.");
 	    }
 	    
 	    String oldEmail = user.getEmail();
 	    String newEmail = dto.getEmail();
-
-	    System.out.println("=== UPDATE USER START ===");
-	    System.out.println("User ID: " + id);
-	    System.out.println("Old email: " + oldEmail);
-	    System.out.println("New email: " + newEmail);
-	    System.out.println("User role: " + user.getRole());
-	    System.out.println("Requested by role: " + role);
 	    
 	    UserModel existingUser = repo.findByEmail(newEmail);
 	    if(existingUser != null && existingUser.getId() != user.getId()) {
@@ -269,33 +254,23 @@ public class UsersServiceImplementation implements UsersService {
 	    user.setEmail(dto.getEmail());
 	    user.setPassword(dto.getPassword());
 
-	    System.out.println("Saving user in UsersService...");
 	    repo.save(user);
-	    System.out.println("User saved in UsersService.");
 	    
-	    // Ako je USER nalog i promenjen je email, azuriraj i povezane entitete
 	    if("USER".equals(user.getRole()) && !oldEmail.equals(newEmail)) {
 	        UpdateEmailDto updateEmailDto = new UpdateEmailDto(oldEmail, newEmail);
 
-	        System.out.println("Calling BankAccountService update...");
 	        ResponseEntity<?> bankResponse = bankAccountProxy.updateBankAccountEmail(updateEmailDto);
-	        System.out.println("BankAccountService update finished. Status: " + bankResponse.getStatusCode());
 	        
 	        if(!bankResponse.getStatusCode().is2xxSuccessful()) {
 	            throw new InternalServerErrorException("Failed to update bank account email.");
 	        }
 	        
-	        System.out.println("Calling CryptoWalletService update...");
 	        ResponseEntity<?> walletResponse = walletProxy.updateWalletEmail(updateEmailDto);
-	        System.out.println("CryptoWalletService update finished. Status: " + walletResponse.getStatusCode());
 	        
 	        if(!walletResponse.getStatusCode().is2xxSuccessful()) {
 	            throw new InternalServerErrorException("Failed to update crypto wallet email.");
 	        }
 	    }
-
-	    System.out.println("Returning updated user response...");
-	    System.out.println("=== UPDATE USER END ===");
 	    
 	    return ResponseEntity.ok(convertModelToDto(user));
 	}
@@ -347,15 +322,12 @@ public class UsersServiceImplementation implements UsersService {
 			String email = credentials[0]; //prvi deo predstavlja korisnicko ime odnosno email
 			UserModel user = repo.findByEmail(email);
 			if (user != null) {
-				System.out.println("Extracted role: " + user.getRole());
 				return user.getRole();
 			} else {
-				System.out.println("User not found for email: " + email);
-				return null; // 
+				return null;
 			}
 			
 		} catch (Exception e) {
-			System.out.println("Error extractiong role: " + e.getMessage());
 			return null;
 		}
 	}
