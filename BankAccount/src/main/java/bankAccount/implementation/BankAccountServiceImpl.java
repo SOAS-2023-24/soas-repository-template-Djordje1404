@@ -72,8 +72,7 @@ public class BankAccountServiceImpl implements BankAccountService{
 	public BankAccountDto getBankAccountByEmail(String email) {
 		BankAccountModel bankAccount = repository.findByEmail(email);
         if (bankAccount == null) {
-            //return null;
-        	throw new NoDataFoundException("Bank account for email " + email + " was not found.");
+            throw new NoDataFoundException("Bank account for email " + email + " was not found.");
         }
         return convertToDto(bankAccount);
 	}
@@ -325,9 +324,7 @@ public class BankAccountServiceImpl implements BankAccountService{
 	        toBalance.setBalance(newToBalance);
 	    }
 
-	    // Sačuvaj ažurirane balance
 	    BankAccountModel updatedAccount = repository.save(bankAccount);
-	    // Konvertuj ažurirani account u DTO
 	    BankAccountDto updatedDto = convertToDto(updatedAccount);
 
 	    return ResponseEntity.ok(updatedDto);

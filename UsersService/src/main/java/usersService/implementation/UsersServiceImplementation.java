@@ -396,11 +396,4 @@ public class UsersServiceImplementation implements UsersService {
 		return new UserDto(model.getEmail(), model.getPassword(), model.getRole());
 	}
 
-
-	@Override
-	public ResponseEntity<?> updateUser(UserDto dto) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
 }
