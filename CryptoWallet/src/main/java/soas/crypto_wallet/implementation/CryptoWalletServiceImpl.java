@@ -135,6 +135,11 @@ public class CryptoWalletServiceImpl implements CryptoWalletService {
 			throw new BadRequestException("A user with email " + dto.getEmail() + " does not exist.");
 		}
 		
+		String userRole = userProxy.getUsersRole(dto.getEmail());
+		if(userRole == null || !"USER".equals(userRole)) {
+			throw new BadRequestException("Crypto wallet can only be created for users with role USER.");
+		}
+		
 		CryptoWalletModel existingWallet = repo.findByEmail(dto.getEmail());
 		if(existingWallet != null) {
 			throw new ConflictException("A crypto wallet for the user with email " + dto.getEmail() + " already exists.");
@@ -160,6 +165,11 @@ public class CryptoWalletServiceImpl implements CryptoWalletService {
 		
 		Boolean userExists = userProxy.getUser(dto.getEmail());
 		if(userExists == null || !userExists) {
+			return ResponseEntity.badRequest().build();
+		}
+		
+		String userRole = userProxy.getUsersRole(dto.getEmail());
+		if(userRole == null || !"USER".equals(userRole)) {
 			return ResponseEntity.badRequest().build();
 		}
 		

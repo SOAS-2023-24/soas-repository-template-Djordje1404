@@ -121,6 +121,11 @@ public class BankAccountServiceImpl implements BankAccountService{
 			throw new BadRequestException("A user with email " + dto.getEmail() + " does not exist.");
 		}
 		
+		String userRole = usersProxy.getUsersRole(dto.getEmail());
+		if(userRole == null || !"USER".equals(userRole)) {
+			throw new BadRequestException("Bank account can only be created for users with role USER.");
+		}
+		
 		BankAccountModel existingAccount = repository.findByEmail(dto.getEmail());
 		if(existingAccount != null) {
 			throw new ConflictException("A bank account for the user with email " + dto.getEmail() + " already exists.");
@@ -147,6 +152,11 @@ public class BankAccountServiceImpl implements BankAccountService{
 		
 		Boolean userExists = usersProxy.getUser(dto.getEmail());
 		if(userExists == null || !userExists) {
+			return ResponseEntity.badRequest().build();
+		}
+		
+		String userRole = usersProxy.getUsersRole(dto.getEmail());
+		if(userRole == null || !"USER".equals(userRole)) {
 			return ResponseEntity.badRequest().build();
 		}
 		
