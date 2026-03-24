@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import api.dtos.BankAccountDto;
 import api.dtos.CryptoValuesDto;
 import api.dtos.CryptoWalletDto;
 import api.dtos.UpdateEmailDto;

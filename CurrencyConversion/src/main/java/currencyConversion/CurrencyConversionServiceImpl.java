@@ -1,19 +1,12 @@
 package currencyConversion;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
 
 import api.dtos.BankAccountDto;
-import api.dtos.CurrencyConversionDto;
 import api.dtos.CurrencyConversionResultDto;
 import api.dtos.CurrencyExchangeDto;
 import api.feignProxies.BankAccountProxy;
@@ -21,10 +14,7 @@ import api.feignProxies.CurrencyExchangeProxy;
 import api.feignProxies.UsersProxy;
 import api.services.CurrencyConversionService;
 import feign.FeignException;
-import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import io.github.resilience4j.retry.Retry;
-import io.github.resilience4j.retry.RetryRegistry;
 
 import util.exceptions.BadRequestException;
 import util.exceptions.NoDataFoundException;

@@ -1,9 +1,7 @@
 package util.exceptions;
 
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-//import org.springframework.web.client.HttpServerErrorException.ServiceUnavailable;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -12,7 +10,6 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 
 
 @ControllerAdvice
-//@ComponentScan(basePackages = {"util.exceptions"})
 public class GlobalExceptionHandler {
 
 	@ExceptionHandler(MissingServletRequestParameterException.class)

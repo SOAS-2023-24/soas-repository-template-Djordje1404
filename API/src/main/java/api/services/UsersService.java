@@ -37,10 +37,10 @@ public interface UsersService {
 	UserDto getUserForAuthentication(@PathVariable("email") String email);
 	
 	@PostMapping("/users/newUser")
-	ResponseEntity<?> createUser(@RequestBody UserDto dto,@RequestHeader String authorizationHeader);
+	ResponseEntity<?> createUser(@RequestBody UserDto dto,@RequestHeader("Authorization") String authorizationHeader);
 	
 	@PutMapping("/users/{id}")
-	ResponseEntity<?> updateUser(@PathVariable int id,@RequestBody UserDto dto,@RequestHeader String authorizationHeader);
+	ResponseEntity<?> updateUser(@PathVariable int id,@RequestBody UserDto dto,@RequestHeader("Authorization") String authorizationHeader);
 	
 	@DeleteMapping("/users/{id}")
 	ResponseEntity<?> deleteUser(@PathVariable int id,@RequestHeader("Authorization") String authorizationHeader);

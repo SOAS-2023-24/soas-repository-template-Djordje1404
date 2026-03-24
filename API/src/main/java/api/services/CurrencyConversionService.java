@@ -16,5 +16,5 @@ public interface CurrencyConversionService {
 			@RequestParam String from,
 			@RequestParam String to,
 			@RequestParam BigDecimal quantity,
-			@RequestHeader("AUthorization") String authorizationHeader);
+			@RequestHeader("Authorization") String authorizationHeader);
 }

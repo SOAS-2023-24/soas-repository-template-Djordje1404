@@ -3,23 +3,17 @@ package soas.crypto_conversion;
 import java.math.BigDecimal;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import api.dtos.CryptoExchangeDto;
 import api.dtos.CryptoWalletDto;
-import api.dtos.CurrencyExchangeDto;
 import api.dtos.CryptoConversionResultDto;
 import api.feignProxies.CryptoExchangeProxy;
 import api.feignProxies.CryptoWalletProxy;
 import api.feignProxies.UsersProxy;
 import api.services.CryptoConversionService;
 import feign.FeignException;
-import io.github.resilience4j.retry.Retry;
-import io.github.resilience4j.retry.RetryRegistry;
 
 import util.exceptions.BadRequestException;
 import util.exceptions.ForbiddenException;
