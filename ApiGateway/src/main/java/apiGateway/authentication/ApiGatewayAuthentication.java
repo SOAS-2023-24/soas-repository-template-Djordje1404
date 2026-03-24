@@ -20,10 +20,15 @@ import org.springframework.web.server.ServerWebExchange;
 import api.dtos.UserDto;
 import reactor.core.publisher.Mono;
 
+import org.springframework.beans.factory.annotation.Value;
+
 @Configuration
 @EnableWebFluxSecurity
 public class ApiGatewayAuthentication {
 
+	@Value("${users.service.url:http://localhost:8770}")
+	private String usersServiceUrl;
+	
 	@Bean
 	SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
 		http.
@@ -93,13 +98,13 @@ public class ApiGatewayAuthentication {
 	public ReactiveUserDetailsService userDetailsService(BCryptPasswordEncoder encoder) {
 	    return username -> {
 	        try {
-	            ResponseEntity<UserDto> response = new RestTemplate().exchange(
-	                    "http://localhost:8770/internal/users/by-email/{email}",
-	                    HttpMethod.GET,
-	                    null,
-	                    UserDto.class,
-	                    username
-	            );
+	        	ResponseEntity<UserDto> response = new RestTemplate().exchange(
+	        	        usersServiceUrl + "/internal/users/by-email/{email}",
+	        	        HttpMethod.GET,
+	        	        null,
+	        	        UserDto.class,
+	        	        username
+	        	);
 
 	            UserDto dto = response.getBody();
 

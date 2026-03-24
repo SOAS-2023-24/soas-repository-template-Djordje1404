@@ -1,0 +1,9 @@
+**/target/
+**/.settings/
+**/.idea/
+**/.metadata/
+**/.classpath
+**/.project
+**/*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,135 @@
+services:
+  naming-server:
+    build:
+      context: ./NamingServer
+      dockerfile: Dockerfile
+    image: djordje1404/naming-server:latest
+    ports:
+      - "8761:8761"
+
+  users-service:
+    build:
+      context: ./UsersService
+      dockerfile: Dockerfile
+    image: djordje1404/users-service:latest
+    ports:
+      - "8770:8770"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+
+  currency-exchange:
+    build:
+      context: ./CurrencyExchange
+      dockerfile: Dockerfile
+    image: djordje1404/currency-exchange:latest
+    ports:
+      - "8000:8000"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+
+  currency-conversion:
+    build:
+      context: ./CurrencyConversion
+      dockerfile: Dockerfile
+    image: djordje1404/currency-conversion:latest
+    ports:
+      - "8100:8100"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+      - currency-exchange
+      - bank-account
+
+  bank-account:
+    build:
+      context: ./BankAccount
+      dockerfile: Dockerfile
+    image: djordje1404/bank-account:latest
+    ports:
+      - "8200:8200"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+      - users-service
+
+  crypto-wallet:
+    build:
+      context: ./CryptoWallet
+      dockerfile: Dockerfile
+    image: djordje1404/crypto-wallet:latest
+    ports:
+      - "8300:8300"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+      - users-service
+
+  crypto-exchange:
+    build:
+      context: ./CryptoExchange
+      dockerfile: Dockerfile
+    image: djordje1404/crypto-exchange:latest
+    ports:
+      - "8400:8400"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+
+  crypto-conversion:
+    build:
+      context: ./CryptoConversion
+      dockerfile: Dockerfile
+    image: djordje1404/crypto-conversion:latest
+    ports:
+      - "8500:8500"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+      - crypto-exchange
+      - crypto-wallet
+
+  trade-service:
+    build:
+      context: ./TradeService
+      dockerfile: Dockerfile
+    image: djordje1404/trade-service:latest
+    ports:
+      - "8600:8600"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+    depends_on:
+      - naming-server
+      - bank-account
+      - crypto-wallet
+      - currency-exchange
+      - crypto-exchange
+
+  api-gateway:
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    image: djordje1404/api-gateway:latest
+    ports:
+      - "8765:8765"
+    environment:
+      EUREKA_DEFAULT_ZONE: http://naming-server:8761/eureka
+      USERS_SERVICE_URL: http://users-service:8770
+    depends_on:
+      - naming-server
+      - users-service
+      - currency-exchange
+      - currency-conversion
+      - bank-account
+      - crypto-wallet
+      - crypto-exchange
+      - crypto-conversion
+      - trade-service
